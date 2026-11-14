@@ -91,7 +91,7 @@ final class ReportController: NSObject, ObservableObject, WKNavigationDelegate {
         let operation = webView.printOperation(with: info)
         operation.showsPrintPanel = url == nil
         operation.showsProgressPanel = url == nil
-        operation.view?.frame = NSRect(x: 0, y: 0, width: info.paperSize.width, height: info.paperSize.height)
+        operation.view?.frame = NSRect(x: 0, y: 0, width: info.paperSize.width / info.scalingFactor, height: info.paperSize.height / info.scalingFactor)
         operation.runModal(for: window, delegate: self, didRun: #selector(printDidRun(_:success:contextInfo:)), contextInfo: nil)
     }
 
