@@ -12,11 +12,10 @@ final class StundKitTests: XCTestCase {
     func testTimerStartStopResumeAndPersistence() throws {
         var t = Date(timeIntervalSince1970: 1_794_650_000)
         let store = makeStore { t }
-        let project = try XCTUnwrap(store.addProject(clientName: "Videotech", name: "Grafiskt arbete", rate: 1175))
+        let project = try XCTUnwrap(store.addProject(clientName: "Videotech", name: "Grafiskt arbete"))
         let entry = try XCTUnwrap(store.start(projectId: project.id, comment: " Broschyr "))
         XCTAssertEqual(store.running?.id, entry.id)
         XCTAssertEqual(store.entry(entry.id)?.comment, "Broschyr")
-        XCTAssertEqual(store.entry(entry.id)?.rate, 1175)
 
         t += 90 * 60
         XCTAssertEqual(store.seconds(of: try XCTUnwrap(store.entry(entry.id))), 5400)
@@ -72,7 +71,7 @@ final class StundKitTests: XCTestCase {
         var t = try XCTUnwrap(Day.date(from: "2026-11-09")).addingTimeInterval(9 * 3600)
         let store = makeStore { t }
         store.updateSettings { $0.senderName = "DAY Studio AB"; $0.senderDetails = "Skövde\nOrg.nr 000000-0000" }
-        let project = try XCTUnwrap(store.addProject(clientName: "Videotech", name: "Grafiskt arbete", rate: 1175))
+        let project = try XCTUnwrap(store.addProject(clientName: "Videotech", name: "Grafiskt arbete"))
         store.addEntry(projectId: project.id, date: "2026-11-09", seconds: 5400, comment: "Broschyr <PDF> & annons")
         store.addEntry(projectId: project.id, date: "2026-11-10", seconds: 3600, comment: "Rollup")
         store.addEntry(projectId: project.id, date: "2026-11-20", seconds: 3600, comment: "Utanför perioden")

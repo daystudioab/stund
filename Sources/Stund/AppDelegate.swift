@@ -224,9 +224,9 @@ enum DemoData {
             $0.senderName = "DAY Studio AB"
             $0.senderDetails = "Exempelgatan 1, 541 00 Skövde\nOrg.nr 000000-0000"
         }
-        guard let design = store.addProject(clientName: "Exempelkund AB", name: "Grafiskt arbete", rate: 1175),
-              let web = store.addProject(clientName: "Exempelkund AB", name: "Webb", rate: 1175),
-              let other = store.addProject(clientName: "Andra kunden", name: "Design", rate: nil) else { return }
+        guard let design = store.addProject(clientName: "Exempelkund AB", name: "Grafiskt arbete"),
+              let web = store.addProject(clientName: "Exempelkund AB", name: "Webb"),
+              let other = store.addProject(clientName: "Andra kunden", name: "Design") else { return }
         let comments = ["Broschyr PDF", "Annons, korrektur", "Bildspel till mässan", "Rollup och skyltar", "Möte om höstkampanjen samt genomgång av nya mallar", "Retusch produktbilder"]
         let today = store.today
         for back in 1...12 {

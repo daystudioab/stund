@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Stund – brygga till Claude (MCP över stdio, inga beroenden).
-// Läser appens datafil och ger dashboarden DAY timmar och belopp per dag.
+// Läser appens datafil och ger dashboarden DAY timmar per dag.
 // Bryggan läser bara. Den ändrar aldrig något i datafilen.
 "use strict";
 const fs = require("fs");
@@ -43,7 +43,7 @@ function timeEntries(args) {
   const { data, clients, projects } = load();
   const entries = [];
   const byDay = {};
-  const total = { hours: 0, amount: 0 };
+  const total = { hours: 0 };
   for (const e of (data.entries || []).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) {
     if (e.date < from || e.date > to) continue;
     const p = projects.get(e.projectId) || {};
@@ -51,20 +51,17 @@ function timeEntries(args) {
     if (clientQ && !(c.name || "").toLowerCase().includes(clientQ)) continue;
     if (projectQ && !(p.name || "").toLowerCase().includes(projectQ)) continue;
     const hours = round2(liveSeconds(e, now) / 3600);
-    const rate = typeof e.rate === "number" ? e.rate : (typeof p.rate === "number" ? p.rate : 0);
-    const billable = e.billable !== false;
-    const amount = billable ? round2(hours * rate) : 0;
-    entries.push({ date: e.date, hours, billable, rate, amount, project: p.name || "", client: c.name || "", notes: e.comment || "", running: !!e.runningSince });
-    const d = (byDay[e.date] = byDay[e.date] || { hours: 0, amount: 0 });
-    d.hours = round2(d.hours + hours); d.amount = round2(d.amount + amount);
-    total.hours = round2(total.hours + hours); total.amount = round2(total.amount + amount);
+    entries.push({ date: e.date, hours, project: p.name || "", client: c.name || "", notes: e.comment || "", running: !!e.runningSince });
+    const d = (byDay[e.date] = byDay[e.date] || { hours: 0 });
+    d.hours = round2(d.hours + hours);
+    total.hours = round2(total.hours + hours);
   }
   return { source: "stund", from, to, total, byDay, entries };
 }
 
 function listProjects() {
   const { data, clients } = load();
-  return { projects: (data.projects || []).filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name, client: (clients.get(p.clientId) || {}).name || "", rate: p.rate ?? null })) };
+  return { projects: (data.projects || []).filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name, client: (clients.get(p.clientId) || {}).name || "" })) };
 }
 
 function status() {
@@ -84,14 +81,14 @@ function status() {
 }
 
 const TOOLS = [
-  { name: "time_entries", description: "Hämtar tidsposter ur Stund för en period, filtrerat på kund och/eller projekt. Returnerar varje post med datum, timmar, timpris och belopp, samt summor per dag.",
+  { name: "time_entries", description: "Hämtar tidsposter ur Stund för en period, filtrerat på kund och/eller projekt. Returnerar varje post med datum, timmar, projekt, kund och kommentar, samt timmar per dag.",
     inputSchema: { type: "object", properties: {
       from: { type: "string", description: "Från och med datum, ÅÅÅÅ-MM-DD. Standard: 30 dagar sedan." },
       to: { type: "string", description: "Till och med datum, ÅÅÅÅ-MM-DD. Standard: idag." },
       client: { type: "string", description: "Del av kundens namn, t.ex. Videotech." },
       project: { type: "string", description: "Del av projektets namn." } } },
     annotations: { readOnlyHint: true }, run: timeEntries },
-  { name: "projects", description: "Listar aktiva projekt i Stund med id, namn, kund och timpris.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true }, run: listProjects },
+  { name: "projects", description: "Listar aktiva projekt i Stund med id, namn och kund.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true }, run: listProjects },
   { name: "status", description: "Visar om klockan går just nu i Stund (projekt, kommentar, tid) och hur många timmar som är loggade idag.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true }, run: status },
 ];
 

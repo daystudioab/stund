@@ -11,7 +11,7 @@
     "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"] }
   },
   "tools": [
-    { "name": "time_entries", "description": "Tidsposter för en period, per dag och totalt" },
+    { "name": "time_entries", "description": "Timmar för en period, per post, per dag och totalt" },
     { "name": "projects", "description": "Aktiva projekt" },
     { "name": "status", "description": "Om klockan går just nu och dagens tid" }
   ],

@@ -60,7 +60,7 @@ Värden i mallen:
 
 Varje post (i `entries`) har: `date`, `dateLabel` (mån 9 nov), `dateShort` (9/11), `weekday`, `project`, `client`, `comment`, `hasComment`, `hours` (1,50), `time` (1:30) och `firstOfDay`.
 
-Tidsrapporten visar aldrig belopp. Timpriset på ett projekt används bara av DAY.
+Appen hanterar bara tid. Den har inga timpriser och visar inga belopp.
 
 ## Koppla till Claude och DAY
 
@@ -68,7 +68,7 @@ Tidsrapporten visar aldrig belopp. Timpriset på ett projekt används bara av DA
 2. Dubbelklicka på filen, eller dra den till **Inställningar → Tillägg** i Claude-appen på Macen.
 3. Tillägget ger tre verktyg som bara läser: `time_entries`, `projects` och `status`.
 
-`time_entries` ger `total`, `byDay` och `entries` med timmar och belopp, det DAY behöver för löpande projekt.
+`time_entries` ger `total`, `byDay` och `entries` med timmar. Belopp räknar DAY ut själv med sitt eget timpris.
 
 ## Struktur
 

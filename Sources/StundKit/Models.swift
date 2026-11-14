@@ -14,15 +14,12 @@ public struct Project: Codable, Identifiable, Hashable {
     public var id: String
     public var clientId: String
     public var name: String
-    /// Timpris i kronor exkl. moms. nil = inget pris.
-    public var rate: Double?
     public var archived: Bool
 
-    public init(id: String = UUID().uuidString, clientId: String, name: String, rate: Double? = nil, archived: Bool = false) {
+    public init(id: String = UUID().uuidString, clientId: String, name: String, archived: Bool = false) {
         self.id = id
         self.clientId = clientId
         self.name = name
-        self.rate = rate
         self.archived = archived
     }
 }
@@ -35,22 +32,17 @@ public struct TimeEntry: Codable, Identifiable, Hashable {
     /// Sparad tid i sekunder. Går klockan läggs tiden sedan `runningSince` till.
     public var seconds: Int
     public var comment: String
-    /// Timpriset som gällde när posten skapades.
-    public var rate: Double?
-    public var billable: Bool
     public var runningSince: Date?
     public var createdAt: Date
     public var updatedAt: Date
 
     public init(id: String = UUID().uuidString, projectId: String, date: String, seconds: Int = 0, comment: String = "",
-                rate: Double? = nil, billable: Bool = true, runningSince: Date? = nil, createdAt: Date = Date(), updatedAt: Date = Date()) {
+                runningSince: Date? = nil, createdAt: Date = Date(), updatedAt: Date = Date()) {
         self.id = id
         self.projectId = projectId
         self.date = date
         self.seconds = seconds
         self.comment = comment
-        self.rate = rate
-        self.billable = billable
         self.runningSince = runningSince
         self.createdAt = createdAt
         self.updatedAt = updatedAt

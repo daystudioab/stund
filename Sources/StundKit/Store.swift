@@ -129,10 +129,10 @@ public final class Store: ObservableObject {
     /// Startar en ny post idag. En klocka som redan går stoppas först.
     @discardableResult
     public func start(projectId: String, comment: String = "") -> TimeEntry? {
-        guard let p = project(projectId) else { return nil }
+        guard project(projectId) != nil else { return nil }
         let t = now()
         let entry = TimeEntry(projectId: projectId, date: Day.string(from: t), comment: comment.trimmingCharacters(in: .whitespacesAndNewlines),
-                              rate: p.rate, runningSince: t, createdAt: t, updatedAt: t)
+                              runningSince: t, createdAt: t, updatedAt: t)
         commit { d in
             stopRunning(in: &d)
             d.entries.append(entry)
@@ -181,10 +181,10 @@ public final class Store: ObservableObject {
     /// Lägger till en post utan klocka, t.ex. tid som skrivs in i efterhand.
     @discardableResult
     public func addEntry(projectId: String, date: String, seconds: Int, comment: String) -> TimeEntry? {
-        guard let p = project(projectId) else { return nil }
+        guard project(projectId) != nil else { return nil }
         let t = now()
         let entry = TimeEntry(projectId: projectId, date: date, seconds: max(0, seconds), comment: comment.trimmingCharacters(in: .whitespacesAndNewlines),
-                              rate: p.rate, createdAt: t, updatedAt: t)
+                              createdAt: t, updatedAt: t)
         commit { $0.entries.append(entry) }
         return entry
     }
@@ -192,13 +192,9 @@ public final class Store: ObservableObject {
     /// Ändrar projekt, datum, kommentar och tid. Går klockan på posten räknas den vidare från den nya tiden.
     public func updateEntry(_ id: String, projectId: String, date: String, seconds: Int, comment: String) {
         let t = now()
-        let newRate = project(projectId)?.rate
         commit { d in
             guard let i = d.entries.firstIndex(where: { $0.id == id }) else { return }
-            if d.entries[i].projectId != projectId {
-                d.entries[i].projectId = projectId
-                d.entries[i].rate = newRate
-            }
+            d.entries[i].projectId = projectId
             d.entries[i].date = date
             d.entries[i].seconds = max(0, seconds)
             if d.entries[i].runningSince != nil { d.entries[i].runningSince = t }
@@ -229,14 +225,14 @@ public final class Store: ObservableObject {
     }
 
     @discardableResult
-    public func addProject(clientName: String, name: String, rate: Double?) -> Project? {
+    public func addProject(clientName: String, name: String) -> Project? {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let c = clientName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !n.isEmpty, !c.isEmpty else { return nil }
         var created: Project?
         commit { d in
             let cid = clientId(named: c, in: &d)
-            let p = Project(clientId: cid, name: n, rate: rate)
+            let p = Project(clientId: cid, name: n)
             d.projects.append(p)
             created = p
         }

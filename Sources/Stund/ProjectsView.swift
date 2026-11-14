@@ -27,29 +27,13 @@ struct CommitField: View {
     }
 }
 
-enum RateText {
-    static func string(_ rate: Double?) -> String {
-        guard let rate else { return "" }
-        return rate == rate.rounded() ? String(Int(rate)) : String(rate).replacingOccurrences(of: ".", with: ",")
-    }
-
-    /// Tom text ger inget pris. Ogiltig text ger nil i `valid`.
-    static func parse(_ text: String) -> (valid: Bool, rate: Double?) {
-        let cleaned = text.replacingOccurrences(of: "kr", with: "").replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\u{00a0}", with: "").replacingOccurrences(of: ",", with: ".")
-        if cleaned.isEmpty { return (true, nil) }
-        guard let value = Double(cleaned), value >= 0, value.isFinite else { return (false, nil) }
-        return (true, value)
-    }
-}
-
 struct ProjectsView: View {
     @EnvironmentObject private var store: Store
     @State private var newClient = ""
     @State private var newName = ""
-    @State private var newRate = ""
 
     private var canAdd: Bool {
-        !newClient.trimmingCharacters(in: .whitespaces).isEmpty && !newName.trimmingCharacters(in: .whitespaces).isEmpty && RateText.parse(newRate).valid
+        !newClient.trimmingCharacters(in: .whitespaces).isEmpty && !newName.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     var body: some View {
@@ -88,14 +72,10 @@ struct ProjectsView: View {
                 HStack {
                     TextField("Kund", text: $newClient).textFieldStyle(.roundedBorder)
                     TextField("Projekt", text: $newName).textFieldStyle(.roundedBorder).onSubmit(add)
-                    TextField("Timpris", text: $newRate).textFieldStyle(.roundedBorder).frame(width: 80).onSubmit(add)
                     Button("Lägg till", action: add)
                         .keyboardShortcut(.defaultAction)
                         .disabled(!canAdd)
                 }
-                Text("Timpriset anges i kronor exklusive moms. Lämna tomt om projektet inte debiteras per timme.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
             }
             .padding(14)
         }
@@ -104,9 +84,8 @@ struct ProjectsView: View {
 
     private func add() {
         guard canAdd else { return }
-        store.addProject(clientName: newClient, name: newName, rate: RateText.parse(newRate).rate)
+        store.addProject(clientName: newClient, name: newName)
         newName = ""
-        newRate = ""
     }
 }
 
@@ -123,15 +102,6 @@ struct ProjectRow: View {
                 changed.name = trimmed
                 store.updateProject(changed)
             }
-            CommitField(placeholder: "Timpris", value: RateText.string(project.rate)) { text in
-                let parsed = RateText.parse(text)
-                guard parsed.valid else { return }
-                var changed = project
-                changed.rate = parsed.rate
-                store.updateProject(changed)
-            }
-            .frame(width: 80)
-            .help("Timpris i kronor exkl. moms. Gäller nya tidsposter.")
             Toggle("Arkiverat", isOn: Binding(get: { project.archived }, set: { value in
                 var changed = project
                 changed.archived = value
