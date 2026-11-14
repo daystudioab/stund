@@ -68,33 +68,6 @@ final class StundKitTests: XCTestCase {
         XCTAssertEqual(TimeText.clockWithSeconds(3725), "1:02:05")
     }
 
-    func testHarvestImportIsRepeatable() throws {
-        let json = """
-        {"time_entries":[
-          {"id":101,"spent_date":"2026-11-09","hours":0.29,"notes":"-Broschyr PDF","billable":true,"billable_rate":1175.0,"is_running":false,
-           "client":{"id":1,"name":"Videotech","currency":"SEK"},"project":{"id":34660912,"name":"Grafiskt arbete","code":null},"task":{"id":7,"name":"Design"}},
-          {"id":102,"spent_date":"2026-11-10","hours":1.5,"notes":null,"billable":false,"billable_rate":null,"is_running":false,
-           "client":{"id":2,"name":"WIO"},"project":{"id":36521583,"name":"Design"},"task":{"id":7,"name":"Design"}}
-        ],"per_page":2000,"total_pages":1,"total_entries":2,"next_page":null,"previous_page":null,"page":1}
-        """
-        let page = try HarvestImporter.decodePage(Data(json.utf8))
-        XCTAssertEqual(page.entries.count, 2)
-        XCTAssertNil(page.nextPage)
-
-        let store = makeStore { Date() }
-        let first = store.importHarvest(page.entries)
-        XCTAssertEqual(first, Store.ImportResult(added: 2, updated: 0, projects: 2))
-        let again = store.importHarvest(page.entries)
-        XCTAssertEqual(again, Store.ImportResult(added: 0, updated: 2, projects: 0))
-        XCTAssertEqual(store.data.entries.count, 2)
-        XCTAssertEqual(store.data.clients.count, 2)
-        let imported = try XCTUnwrap(store.data.entries.first { $0.harvestId == 101 })
-        XCTAssertEqual(imported.seconds, 1044)
-        XCTAssertEqual(imported.comment, "-Broschyr PDF")
-        XCTAssertEqual(imported.task, "Design")
-        XCTAssertEqual(store.project(imported.projectId)?.rate, 1175)
-    }
-
     func testReportRendersBundledTemplates() throws {
         var t = try XCTUnwrap(Day.date(from: "2026-11-09")).addingTimeInterval(9 * 3600)
         let store = makeStore { t }

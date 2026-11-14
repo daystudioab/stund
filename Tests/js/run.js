@@ -18,7 +18,7 @@ for(const t of ['Standard','Per projekt']){ const html=R.stundRender(fs.readFile
 const e=R.stundRender(fs.readFileSync(path.join(ROOT,'Resources/Mallar/Standard.html'),'utf8'),{from:'2026-11-01',to:'2026-11-15',entries:[]}); assert.ok(e.includes('Ingen tid'));
 assert.throws(()=>R.stundRender('{{#a}}x',{from:'2026-01-01',to:'2026-01-01'}),/stängs aldrig/);
 
-// Bryggan: samma siffror som Harvest gav för samma post (0,29 h à 1 175 kr = 340,75 kr).
+// Bryggan: 1 044 sekunder à 1 175 kr ska bli 0,29 h och 340,75 kr.
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'stund-'));
 const running=new Date(Date.now()-1800*1000).toISOString();
 fs.writeFileSync(path.join(tmp,'stund.json'),JSON.stringify({version:1,clients:[{id:'c1',name:'Videotech'},{id:'c2',name:'WIO'}],

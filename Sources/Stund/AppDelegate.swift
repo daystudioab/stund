@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func openSettings() {
         popover.performClose(nil)
-        windows.show("settings", title: "Inställningar", size: NSSize(width: 520, height: 600)) {
+        windows.show("settings", title: "Inställningar", size: NSSize(width: 520, height: 420)) {
             SettingsView().environmentObject(store)
         }
     }

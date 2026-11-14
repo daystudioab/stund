@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Stund – brygga till Claude (MCP över stdio, inga beroenden).
-// Läser appens datafil och svarar i samma form som Projektpuls verktyg
-// harvest_time_entries, så att dashboarden DAY kan byta källa utan omskrivning.
+// Läser appens datafil och ger dashboarden DAY timmar och belopp per dag.
 // Bryggan läser bara. Den ändrar aldrig något i datafilen.
 "use strict";
 const fs = require("fs");
@@ -55,7 +54,7 @@ function timeEntries(args) {
     const rate = typeof e.rate === "number" ? e.rate : (typeof p.rate === "number" ? p.rate : 0);
     const billable = e.billable !== false;
     const amount = billable ? round2(hours * rate) : 0;
-    entries.push({ date: e.date, hours, billable, rate, amount, project: p.name || "", client: c.name || "", task: e.task || "", notes: e.comment || "", running: !!e.runningSince });
+    entries.push({ date: e.date, hours, billable, rate, amount, project: p.name || "", client: c.name || "", notes: e.comment || "", running: !!e.runningSince });
     const d = (byDay[e.date] = byDay[e.date] || { hours: 0, amount: 0 });
     d.hours = round2(d.hours + hours); d.amount = round2(d.amount + amount);
     total.hours = round2(total.hours + hours); total.amount = round2(total.amount + amount);
@@ -85,7 +84,7 @@ function status() {
 }
 
 const TOOLS = [
-  { name: "time_entries", description: "Hämtar tidsposter ur Stund för en period, filtrerat på kund och/eller projekt. Returnerar varje post med datum, timmar, timpris och belopp, samt summor per dag. Samma form som harvest_time_entries.",
+  { name: "time_entries", description: "Hämtar tidsposter ur Stund för en period, filtrerat på kund och/eller projekt. Returnerar varje post med datum, timmar, timpris och belopp, samt summor per dag.",
     inputSchema: { type: "object", properties: {
       from: { type: "string", description: "Från och med datum, ÅÅÅÅ-MM-DD. Standard: 30 dagar sedan." },
       to: { type: "string", description: "Till och med datum, ÅÅÅÅ-MM-DD. Standard: idag." },

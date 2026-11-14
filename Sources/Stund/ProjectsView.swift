@@ -57,7 +57,7 @@ struct ProjectsView: View {
             if store.data.projects.isEmpty {
                 VStack(spacing: 8) {
                     Text("Inga projekt ännu").font(.headline)
-                    Text("Lägg till ett här nedanför, eller hämta projekt och historik från Harvest under Inställningar.")
+                    Text("Lägg till ditt första projekt här nedanför.")
                         .multilineTextAlignment(.center)
                         .foregroundColor(.secondary)
                 }

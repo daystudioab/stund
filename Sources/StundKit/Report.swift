@@ -47,7 +47,6 @@ public enum ReportRenderer {
                 "createdAt": iso.string(from: e.createdAt),
             ]
             if let rate = e.rate ?? project?.rate { row["rate"] = rate }
-            if let task = e.task { row["task"] = task }
             return row
         }
         var payload: [String: Any] = [

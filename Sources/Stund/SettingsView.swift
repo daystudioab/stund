@@ -10,12 +10,6 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchError: String?
 
-    @State private var harvestAccount = ""
-    @State private var harvestToken = ""
-    @State private var importing = false
-    @State private var importMessage: String?
-    @State private var importFailed = false
-
     var body: some View {
         Form {
             Section("Avsändare på tidsrapporten") {
@@ -40,25 +34,9 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Hämta historik från Harvest") {
-                Text("Hämtar alla projekt och tidsposter från ditt Harvest-konto. Det går att köra flera gånger: poster som redan finns uppdateras i stället för att dubbleras. Konto-id och token skapar du på id.getharvest.com/developers. Token sparas inte i appen.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                TextField("Konto-id", text: $harvestAccount)
-                SecureField("Personlig token", text: $harvestToken)
-                HStack {
-                    Button(importing ? "Hämtar…" : "Hämta från Harvest", action: runImport)
-                        .disabled(importing || harvestAccount.trimmingCharacters(in: .whitespaces).isEmpty || harvestToken.trimmingCharacters(in: .whitespaces).isEmpty)
-                    if importing { ProgressView().controlSize(.small) }
-                }
-                if let importMessage {
-                    Text(importMessage).font(.callout).foregroundColor(importFailed ? .red : .primary).textSelection(.enabled)
-                }
-            }
         }
         .formStyle(.grouped)
-        .frame(minWidth: 480, minHeight: 520)
+        .frame(minWidth: 480, minHeight: 360)
         .onAppear {
             senderName = store.data.settings.senderName
             senderDetails = store.data.settings.senderDetails
@@ -75,22 +53,4 @@ struct SettingsView: View {
         }
     }
 
-    private func runImport() {
-        importing = true
-        importMessage = nil
-        let account = harvestAccount, token = harvestToken
-        Task { @MainActor in
-            do {
-                let items = try await HarvestImporter.fetchAll(accountId: account, token: token)
-                let result = store.importHarvest(items)
-                importFailed = false
-                importMessage = "Klart. \(result.added) nya tidsposter, \(result.updated) uppdaterade och \(result.projects) nya projekt."
-                harvestToken = ""
-            } catch {
-                importFailed = true
-                importMessage = error.localizedDescription
-            }
-            importing = false
-        }
-    }
 }

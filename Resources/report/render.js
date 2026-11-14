@@ -91,7 +91,6 @@ function stundBuildModel(input) {
       client: r.client || "",
       comment: r.comment || "",
       hasComment: !!(r.comment && String(r.comment).trim()),
-      task: r.task || "",
       seconds: r.seconds,
       hoursNum: hoursNum,
       hours: stundNumber(hoursNum, 2),

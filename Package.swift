@@ -9,7 +9,7 @@ let package = Package(
         .library(name: "StundKit", targets: ["StundKit"]),
     ],
     targets: [
-        // Data, klocka, rapportmotor och Harvest-import – utan gränssnitt
+        // Data, klocka och rapportmotor – utan gränssnitt
         .target(name: "StundKit", path: "Sources/StundKit"),
         // Menyradsappen (AppKit + SwiftUI)
         .executableTarget(name: "Stund", dependencies: ["StundKit"], path: "Sources/Stund"),
