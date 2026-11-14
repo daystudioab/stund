@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Paths.installDefaultTemplates()
         Theme.registerFonts()
         if args.contains("--seed-demo") { DemoData.seed(store) }
+        if args.contains("--stopped") { store.stop() }
         buildMainMenu()
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

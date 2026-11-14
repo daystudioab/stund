@@ -64,12 +64,21 @@ jobs:
           sleep 8
           screencapture -x shots/stund.png || true
           pkill -x Stund || true
+          sleep 1
+          build/Stund.app/Contents/MacOS/Stund --show-panel --stopped &
+          sleep 7
+          screencapture -x shots/start.png || true
+          pkill -x Stund || true
           qlmanage -t -s 1400 -o shots shots/rapport.pdf >/dev/null 2>&1 || true
           ls -la shots
           # Bilderna skrivs även till loggen så att de går att granska utan att ladda ner artefakten.
           if [ -f shots/stund.png ]; then
             sips -Z 1400 -s format jpeg -s formatOptions 45 shots/stund.png --out shots/stund-liten.jpg >/dev/null
             echo "IMG-BEGIN stund"; base64 -i shots/stund-liten.jpg | fold -w 160; echo; echo "IMG-END"
+          fi
+          if [ -f shots/start.png ]; then
+            sips -Z 1400 -s format jpeg -s formatOptions 45 shots/start.png --out shots/start-liten.jpg >/dev/null
+            echo "IMG-BEGIN start"; base64 -i shots/start-liten.jpg | fold -w 160; echo; echo "IMG-END"
           fi
           if [ -f shots/rapport.pdf.png ]; then
             sips -Z 1000 -s format jpeg -s formatOptions 50 shots/rapport.pdf.png --out shots/rapport-liten.jpg >/dev/null

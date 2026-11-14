@@ -89,30 +89,89 @@ struct PanelView: View {
         return entry.comment.isEmpty ? project : "\(project) · \(entry.comment)"
     }
 
-    private var startRow: some View {
-        HStack(spacing: 8) {
-            ProjectMenu(selection: Binding(get: { selectedProject }, set: { draftProject = $0 }), projects: store.activeProjects)
-                .frame(maxWidth: 132, alignment: .leading)
-            TextField("Vad jobbar du med?", text: $draftComment)
-                .textFieldStyle(.plain)
-                .font(Theme.ui(13))
-                .foregroundColor(Theme.fg)
-                .onSubmit(start)
-            Button(action: start) {
-                HStack(spacing: 6) {
-                    Image(systemName: "play.fill").font(.system(size: 11))
-                    Text("Starta")
-                }
-                .padding(.horizontal, 14)
-                .frame(height: 40)
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(selectedProject.isEmpty)
+    /// De tre senast använda projekten, med det valda alltid synligt.
+    private var recentProjects: [Project] {
+        let active = store.activeProjects
+        var lastUsed: [String: Date] = [:]
+        for entry in store.data.entries where (lastUsed[entry.projectId] ?? .distantPast) < entry.updatedAt {
+            lastUsed[entry.projectId] = entry.updatedAt
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 6)
-        .frame(height: 52)
-        .card(radius: 14, border: Theme.lineStrong)
+        // Stabil ordning: senast använda först, övriga i bokstavsordning efter dem.
+        let used = active.filter { lastUsed[$0.id] != nil }.sorted { (lastUsed[$0.id] ?? .distantPast) > (lastUsed[$1.id] ?? .distantPast) }
+        var list = Array((used + active.filter { lastUsed[$0.id] == nil }).prefix(3))
+        if let chosen = active.first(where: { $0.id == selectedProject }), !list.contains(where: { $0.id == chosen.id }) {
+            if list.count == 3 { list.removeLast() }
+            list.append(chosen)
+        }
+        return list
+    }
+
+    /// Kundens namn om kunden bara har ett aktivt projekt, annars kund och projekt.
+    private func chipLabel(_ project: Project) -> String {
+        let client = store.clientName(forProject: project.id)
+        if client.isEmpty { return project.name }
+        let siblings = store.activeProjects.filter { $0.clientId == project.clientId }.count
+        return siblings > 1 ? "\(client) – \(project.name)" : client
+    }
+
+    private var startRow: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 6) {
+                ForEach(recentProjects) { project in
+                    let chosen = project.id == selectedProject
+                    Button { draftProject = project.id } label: {
+                        Text(chipLabel(project))
+                            .font(Theme.ui(12, .semibold))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .foregroundColor(chosen ? .white : Theme.fg2)
+                            .padding(.horizontal, 11)
+                            .frame(height: 30)
+                            .frame(maxWidth: 104)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .background(Capsule().fill(chosen ? Theme.ink : Color.white))
+                            .overlay(Capsule().stroke(chosen ? Theme.ink : Theme.lineStrong, lineWidth: 1))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .help(store.clientName(forProject: project.id) + " – " + project.name)
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+                Spacer(minLength: 0)
+                if store.activeProjects.count > recentProjects.count {
+                    Menu {
+                        ForEach(store.activeProjects) { project in
+                            Button(store.clientName(forProject: project.id) + " – " + project.name) { draftProject = project.id }
+                        }
+                    } label: {
+                        Text("Fler").font(Theme.ui(12, .semibold)).foregroundColor(Theme.muted)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .accessibilityLabel("Fler projekt")
+                }
+            }
+            HStack(spacing: 8) {
+                TextField("Vad jobbar du med?", text: $draftComment)
+                    .textFieldStyle(.plain)
+                    .font(Theme.ui(13))
+                    .foregroundColor(Theme.fg)
+                    .padding(.horizontal, 12)
+                    .frame(height: 44)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.soft))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.lineStrong, lineWidth: 1))
+                    .onSubmit(start)
+                Button(action: start) {
+                    Image(systemName: "play.fill").font(.system(size: 14)).frame(width: 44, height: 44)
+                }
+                .buttonStyle(PrimaryButtonStyle(radius: 12))
+                .disabled(selectedProject.isEmpty)
+                .help("Starta klockan")
+                .accessibilityLabel("Starta klockan")
+            }
+        }
+        .padding(12)
+        .card()
     }
 
     private func start() {
