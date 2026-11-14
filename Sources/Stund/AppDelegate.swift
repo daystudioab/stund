@@ -33,7 +33,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
 
         let actions = PanelActions(
-            openTimes: { [weak self] in self?.openTimes() },
             openReport: { [weak self] in self?.openReport() },
             openProjects: { [weak self] in self?.openProjects() },
             openSettings: { [weak self] in self?.openSettings() },
@@ -57,8 +56,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             exportPDFAndQuit(to: args[i + 1])
         } else if args.contains("--show-panel") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.togglePopover() }
-        } else if args.contains("--show-times") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.openTimes() }
         }
     }
 
@@ -111,13 +108,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: Fönster
-
-    private func openTimes() {
-        popover.performClose(nil)
-        windows.show("times", title: "Tider", size: NSSize(width: 720, height: 560)) {
-            TimesView().environmentObject(store)
-        }
-    }
 
     private func openReport() {
         popover.performClose(nil)
