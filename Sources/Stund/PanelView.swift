@@ -106,12 +106,12 @@ struct PanelView: View {
         return list
     }
 
-    /// Kundens namn om kunden bara har ett aktivt projekt, annars kund och projekt.
+    /// Kundens namn om kunden bara har ett aktivt projekt, annars projektets namn (kunden står i hjälptexten).
     private func chipLabel(_ project: Project) -> String {
         let client = store.clientName(forProject: project.id)
         if client.isEmpty { return project.name }
         let siblings = store.activeProjects.filter { $0.clientId == project.clientId }.count
-        return siblings > 1 ? "\(client) – \(project.name)" : client
+        return siblings > 1 ? project.name : client
     }
 
     private var startRow: some View {
@@ -127,8 +127,6 @@ struct PanelView: View {
                             .foregroundColor(chosen ? .white : Theme.fg2)
                             .padding(.horizontal, 11)
                             .frame(height: 30)
-                            .frame(maxWidth: 104)
-                            .fixedSize(horizontal: true, vertical: false)
                             .background(Capsule().fill(chosen ? Theme.ink : Color.white))
                             .overlay(Capsule().stroke(chosen ? Theme.ink : Theme.lineStrong, lineWidth: 1))
                             .contentShape(Capsule())
