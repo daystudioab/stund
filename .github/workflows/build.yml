@@ -37,6 +37,7 @@ jobs:
           codesign --verify --verbose build/Stund.app
           plutil -lint build/Stund.app/Contents/Info.plist
           test -f build/Stund.app/Contents/Resources/report/render.js
+          test -f build/Stund.app/Contents/Resources/Fonts/Sora-Regular.ttf
           unzip -l build/Stund.mcpb
 
       - name: Röktest av PDF-exporten

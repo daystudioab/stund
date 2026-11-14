@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let args = CommandLine.arguments
         Paths.installDefaultTemplates()
+        Theme.registerFonts()
         if args.contains("--seed-demo") { DemoData.seed(store) }
         buildMainMenu()
 
@@ -39,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             quit: { NSApp.terminate(nil) }
         )
         popover.behavior = .transient
+        popover.appearance = NSAppearance(named: .aqua)
         popover.animates = false
         popover.contentSize = NSSize(width: PanelView.size.width, height: PanelView.size.height)
         popover.contentViewController = NSHostingController(rootView: PanelView(actions: actions).environmentObject(store))

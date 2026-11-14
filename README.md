@@ -78,6 +78,7 @@ Appen hanterar bara tid. Den har inga timpriser och visar inga belopp.
 | `Sources/Stund` | Menyradsappen (AppKit + SwiftUI) |
 | `Resources/report/render.js` | Rapportmotorn. Samma fil körs i appen och i testerna |
 | `Resources/Mallar` | Startmallarna som kopieras till mallmappen |
+| `Resources/Fonts` | Panelens typsnitt: Sora, Space Grotesk och Geist Mono (SIL Open Font License) |
 | `bridge` | Tillägget till Claude (Node, inga beroenden) |
 | `Tests` | Swift-tester och `Tests/js/run.js` |
 

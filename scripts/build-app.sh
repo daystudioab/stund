@@ -24,6 +24,7 @@ cp "$BIN" "$APP/Contents/MacOS/Stund"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp -R Resources/report "$APP/Contents/Resources/report"
 cp -R Resources/Mallar "$APP/Contents/Resources/Mallar"
+cp -R Resources/Fonts "$APP/Contents/Resources/Fonts"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Resources/Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
