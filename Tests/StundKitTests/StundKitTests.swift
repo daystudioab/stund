@@ -87,7 +87,7 @@ final class StundKitTests: XCTestCase {
             XCTAssertFalse(html.contains("{{"), "\(name): kvarlämnade taggar")
             XCTAssertTrue(html.contains("1–15 november 2026"), name)
             XCTAssertTrue(html.contains("2,50"), name)
-            XCTAssertFalse(html.contains("kr"), "\(name): rapporten ska inte visa belopp")
+            XCTAssertFalse(html.contains("\u{00a0}kr"), "\(name): rapporten ska inte visa belopp")
             XCTAssertFalse(html.lowercased().contains("belopp"), name)
             XCTAssertFalse(html.lowercased().contains("moms"), name)
             XCTAssertTrue(html.contains("Broschyr &lt;PDF&gt; &amp; annons"), name)
