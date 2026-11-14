@@ -67,12 +67,12 @@ jobs:
           ls -la shots
           # Bilderna skrivs även till loggen så att de går att granska utan att ladda ner artefakten.
           if [ -f shots/stund.png ]; then
-            sips -Z 1500 -s format jpeg -s formatOptions 55 shots/stund.png --out shots/stund-liten.jpg >/dev/null
-            echo "IMG-BEGIN stund"; base64 -i shots/stund-liten.jpg; echo "IMG-END"
+            sips -Z 1400 -s format jpeg -s formatOptions 45 shots/stund.png --out shots/stund-liten.jpg >/dev/null
+            echo "IMG-BEGIN stund"; base64 -i shots/stund-liten.jpg | fold -w 160; echo; echo "IMG-END"
           fi
           if [ -f shots/rapport.pdf.png ]; then
-            sips -Z 1100 -s format jpeg -s formatOptions 60 shots/rapport.pdf.png --out shots/rapport-liten.jpg >/dev/null
-            echo "IMG-BEGIN rapport"; base64 -i shots/rapport-liten.jpg; echo "IMG-END"
+            sips -Z 1000 -s format jpeg -s formatOptions 50 shots/rapport.pdf.png --out shots/rapport-liten.jpg >/dev/null
+            echo "IMG-BEGIN rapport"; base64 -i shots/rapport-liten.jpg | fold -w 160; echo; echo "IMG-END"
           fi
           python3 -c "import re,sys; d=open('shots/rapport.pdf','rb').read(); print('PDF-sidor:', len(re.findall(rb'/Type\s*/Page[^s]', d)), 'MediaBox:', set(re.findall(rb'/MediaBox\s*\[[^\]]*\]', d)))" || true
 
