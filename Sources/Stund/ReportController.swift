@@ -28,7 +28,8 @@ final class ReportController: NSObject, ObservableObject, WKNavigationDelegate {
             guard let template = try? String(contentsOf: Paths.templateURL(templateName), encoding: .utf8) else {
                 throw ReportError.script("Kunde inte läsa mallen \(templateName).html i mallmappen.")
             }
-            let html = try ReportRenderer.render(template: template, payload: ReportRenderer.payload(store: store, request: request))
+            var html = try ReportRenderer.render(template: template, payload: ReportRenderer.payload(store: store, request: request))
+            html = ReportController.withPrintScale(html)
             try FileManager.default.createDirectory(at: Paths.templatesDir, withIntermediateDirectories: true)
             try html.write(to: previewURL, atomically: true, encoding: .utf8)
             marginMM = ReportRenderer.marginMM(inTemplate: template)
@@ -37,6 +38,16 @@ final class ReportController: NSObject, ObservableObject, WKNavigationDelegate {
         } catch let problem {
             error = problem.localizedDescription
         }
+    }
+
+    /// WebKit räknar en CSS-pixel som en hel punkt vid utskrift, vilket gör allt en tredjedel för stort.
+    /// Zoomen gör att 1 pt i mallen blir 1 pt på papperet. Den gäller bara utskrift och PDF.
+    static func withPrintScale(_ html: String) -> String {
+        let style = "<style>@media print { html { zoom: 0.75; } }</style>"
+        if let range = html.range(of: "</head>", options: .caseInsensitive) {
+            return html.replacingCharacters(in: range, with: style + "</head>")
+        }
+        return style + html
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -76,9 +87,7 @@ final class ReportController: NSObject, ObservableObject, WKNavigationDelegate {
         info.bottomMargin = margin
         info.leftMargin = margin
         info.rightMargin = margin
-        // WebKit räknar en CSS-pixel som en punkt vid utskrift. 0,75 gör att 1 pt i mallen blir 1 pt på papperet.
-        info.scalingFactor = 0.75
-        info.horizontalPagination = .automatic
+        info.horizontalPagination = .fit
         info.verticalPagination = .automatic
         info.isHorizontallyCentered = false
         info.isVerticallyCentered = false
@@ -91,7 +100,7 @@ final class ReportController: NSObject, ObservableObject, WKNavigationDelegate {
         let operation = webView.printOperation(with: info)
         operation.showsPrintPanel = url == nil
         operation.showsProgressPanel = url == nil
-        operation.view?.frame = NSRect(x: 0, y: 0, width: info.paperSize.width / info.scalingFactor, height: info.paperSize.height / info.scalingFactor)
+        operation.view?.frame = NSRect(x: 0, y: 0, width: info.paperSize.width, height: info.paperSize.height)
         operation.runModal(for: window, delegate: self, didRun: #selector(printDidRun(_:success:contextInfo:)), contextInfo: nil)
     }
 
