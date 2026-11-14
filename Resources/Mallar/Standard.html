@@ -27,16 +27,16 @@
   .meta div span { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 2pt; }
   .meta div strong { font-weight: 500; font-size: 11pt; }
 
-  table { width: 100%; border-collapse: collapse; }
-  thead { display: table-header-group; }
-  th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; padding: 0 0 6pt; border-bottom: .6pt solid var(--ink); }
-  td { padding: 6.5pt 0; vertical-align: top; border-bottom: .4pt solid var(--line); }
-  tr { break-inside: avoid; page-break-inside: avoid; }
-  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 14pt; }
-  td.date { white-space: nowrap; width: 62pt; color: var(--muted); }
-  td.project { width: 112pt; padding-right: 12pt; font-weight: 500; }
-  td.project small { display: block; font-weight: 400; color: var(--muted); font-size: 8pt; }
-  td.comment { color: #333; }
+  /* Raderna är block (inte en tabell) så att en rad aldrig delas mellan två sidor. */
+  .rows { width: 100%; }
+  .row { display: grid; grid-template-columns: 62pt 112pt 1fr 52pt; column-gap: 0; padding: 6.5pt 0; border-bottom: .4pt solid var(--line); break-inside: avoid; page-break-inside: avoid; }
+  .row.head { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; padding: 0 0 6pt; border-bottom: .6pt solid var(--ink); }
+  .row .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row .date { white-space: nowrap; color: var(--muted); }
+  .row .project { padding-right: 12pt; font-weight: 500; }
+  .row .project small { display: block; font-weight: 400; color: var(--muted); font-size: 8pt; }
+  .row .comment { color: #333; padding-right: 14pt; }
+  .row.head .date, .row.head .project, .row.head .comment { color: var(--muted); font-weight: 500; }
 
   .totals { margin: 18pt 0 0 auto; width: 46%; break-inside: avoid; page-break-inside: avoid; }
   .totals div { display: flex; justify-content: space-between; padding: 4pt 0; font-variant-numeric: tabular-nums; }
@@ -70,26 +70,22 @@
 {{#empty}}<p class="empty">Ingen tid är rapporterad för perioden.</p>{{/empty}}
 
 {{^empty}}
-<table>
-  <thead>
-    <tr>
-      <th>Datum</th>
-      <th>Projekt</th>
-      <th>Kommentar</th>
-      <th class="num">Timmar</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{#entries}}
-    <tr>
-      <td class="date">{{dateLabel}}</td>
-      <td class="project">{{project}}{{#manyClients}}<small>{{client}}</small>{{/manyClients}}</td>
-      <td class="comment">{{comment}}</td>
-      <td class="num">{{hours}}</td>
-    </tr>
-    {{/entries}}
-  </tbody>
-</table>
+<section class="rows">
+  <div class="row head">
+    <div>Datum</div>
+    <div>Projekt</div>
+    <div>Kommentar</div>
+    <div class="num">Timmar</div>
+  </div>
+  {{#entries}}
+  <div class="row">
+    <div class="date">{{dateLabel}}</div>
+    <div class="project">{{project}}{{#manyClients}}<small>{{client}}</small>{{/manyClients}}</div>
+    <div class="comment">{{comment}}</div>
+    <div class="num">{{hours}}</div>
+  </div>
+  {{/entries}}
+</section>
 
 <section class="totals">
   <div class="sum"><span>Summa tid</span><span>{{total.hours}} h</span></div>

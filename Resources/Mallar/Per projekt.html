@@ -20,14 +20,14 @@
   .summary th { font: 500 7.5pt/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); text-align: left; padding-bottom: 6pt; border-bottom: .8pt solid var(--ink); }
   .summary td { padding: 7pt 0; border-bottom: .4pt solid var(--line); }
   .summary tfoot td { border-bottom: 0; border-top: .8pt solid var(--ink); font-weight: 700; padding-top: 9pt; }
-  .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 14pt !important; }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .summary .num { padding-left: 14pt; }
 
   h2 { font: 600 8pt/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: .12em; margin: 26pt 0 8pt; display: flex; justify-content: space-between; break-after: avoid; page-break-after: avoid; }
   h2 span:last-child { color: var(--muted); font-weight: 500; letter-spacing: .04em; }
-  .rows { width: 100%; border-collapse: collapse; }
-  .rows td { padding: 5pt 0; vertical-align: top; border-top: .4pt solid var(--line); }
-  .rows tr { break-inside: avoid; page-break-inside: avoid; }
-  .rows td.date { width: 70pt; color: var(--muted); white-space: nowrap; }
+  /* Raderna är block (inte en tabell) så att en rad aldrig delas mellan två sidor. */
+  .rows .row { display: grid; grid-template-columns: 70pt 1fr 44pt; padding: 5pt 0; border-top: .4pt solid var(--line); break-inside: avoid; page-break-inside: avoid; }
+  .rows .date { color: var(--muted); white-space: nowrap; }
   footer { margin-top: 34pt; text-align: center; font: 7.5pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--muted); }
 </style>
 </head>
@@ -58,11 +58,11 @@
 
 {{#projects}}
 <h2><span>{{name}}</span><span>{{hours}} h</span></h2>
-<table class="rows">
+<section class="rows">
   {{#entries}}
-  <tr><td class="date">{{dateLabel}}</td><td>{{comment}}</td><td class="num">{{hours}}</td></tr>
+  <div class="row"><div class="date">{{dateLabel}}</div><div>{{comment}}</div><div class="num">{{hours}}</div></div>
   {{/entries}}
-</table>
+</section>
 {{/projects}}
 {{/empty}}
 
