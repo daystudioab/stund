@@ -404,10 +404,11 @@ struct EntryRow: View {
                     Text(subtitle).font(Theme.ui(12)).foregroundColor(Theme.muted).lineLimit(1)
                 }
             }
-            Spacer(minLength: 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
             TimelineView(.periodic(from: Date(), by: 1)) { _ in
-                Text(TimeText.clock(store.seconds(of: entry))).font(Theme.sum(15)).foregroundColor(Theme.fg)
+                Text(TimeText.clock(store.seconds(of: entry))).font(Theme.sum(15)).foregroundColor(Theme.fg).fixedSize()
             }
+            .fixedSize()
             if entry.isRunning {
                 Button { store.stop() } label: {
                     Image(systemName: "stop.fill").font(.system(size: 10)).frame(width: 32, height: 32)
