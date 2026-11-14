@@ -1,0 +1,19 @@
+{
+  "manifest_version": "0.2",
+  "name": "Stund",
+  "display_name": "Stund",
+  "version": "1.0.0",
+  "description": "Låter Claude och dashboarden DAY läsa tiderna i Mac-appen Stund. Läser bara, ändrar inget.",
+  "author": { "name": "DAY Studio AB" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"] }
+  },
+  "tools": [
+    { "name": "time_entries", "description": "Tidsposter för en period, per dag och totalt" },
+    { "name": "projects", "description": "Aktiva projekt" },
+    { "name": "status", "description": "Om klockan går just nu och dagens tid" }
+  ],
+  "compatibility": { "platforms": ["darwin"], "runtimes": { "node": ">=18.0.0" } }
+}

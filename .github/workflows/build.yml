@@ -1,0 +1,88 @@
+name: Bygg Stund
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift-version
+        run: swift --version
+
+      - name: Tester (Swift)
+        run: swift test
+
+      - name: Tester (rapportmotor och brygga)
+        run: node Tests/js/run.js
+
+      - name: Bygg Stund.app
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF" == refs/tags/v* ]] || VERSION="1.0.0"
+          VERSION="$VERSION" BUILD="$GITHUB_RUN_NUMBER" ./scripts/build-app.sh
+          lipo -info build/Stund.app/Contents/MacOS/Stund
+
+      - name: Röktest av appens binär
+        run: |
+          codesign --verify --verbose build/Stund.app
+          plutil -lint build/Stund.app/Contents/Info.plist
+          test -f build/Stund.app/Contents/Resources/report/render.js
+          unzip -l build/Stund.mcpb
+
+      - name: Röktest av PDF-exporten
+        run: |
+          mkdir -p shots
+          export STUND_HOME="$PWD/demo-home"
+          build/Stund.app/Contents/MacOS/Stund --seed-demo --export-pdf "$PWD/shots/rapport.pdf" &
+          PID=$!
+          for i in $(seq 1 40); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true
+          ls -la shots demo-home demo-home/Mallar
+          test -s shots/rapport.pdf
+          mdls -name kMDItemNumberOfPages shots/rapport.pdf || true
+          STUND_HOME="$PWD/demo-home" node -e '
+            const b = require("./bridge/server/index.js");
+            const r = b.timeEntries({ from: "2000-01-01" });
+            console.log(JSON.stringify({ total: r.total, days: Object.keys(r.byDay).length, status: b.status() }));
+            if (!r.entries.length) process.exit(1);'
+
+      - name: Röktest av gränssnittet
+        run: |
+          export STUND_HOME="$PWD/demo-home"
+          build/Stund.app/Contents/MacOS/Stund --show-panel &
+          sleep 8
+          screencapture -x shots/stund.png || true
+          pkill -x Stund || true
+          qlmanage -t -s 1400 -o shots shots/rapport.pdf >/dev/null 2>&1 || true
+          ls -la shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Skarmdumpar
+          path: shots/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stund
+          path: |
+            build/Stund.zip
+            build/Stund.mcpb
+
+      - name: Release (vid tagg)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/Stund.zip
+            build/Stund.mcpb

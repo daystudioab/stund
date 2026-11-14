@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>{{title}} {{client}} {{period.label}}</title>
+<meta name="stund:margin" content="20">
+<style>
+  :root { --ink: #1a1a1a; --muted: #777; --line: #e2e2e2; --accent: #1a1a1a; }
+  * { box-sizing: border-box; }
+  html { font: 9.5pt/1.5 Georgia, "Times New Roman", serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; }
+  .sans { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+  header { text-align: center; margin-bottom: 30pt; }
+  header .sender { font: 600 8pt/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: .16em; }
+  header h1 { font-size: 26pt; font-weight: 400; margin: 14pt 0 4pt; }
+  header p { margin: 0; color: var(--muted); font-style: italic; }
+
+  .summary { width: 100%; border-collapse: collapse; margin-bottom: 30pt; }
+  .summary th { font: 500 7.5pt/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); text-align: left; padding-bottom: 6pt; border-bottom: .8pt solid var(--ink); }
+  .summary td { padding: 7pt 0; border-bottom: .4pt solid var(--line); }
+  .summary tfoot td { border-bottom: 0; border-top: .8pt solid var(--ink); font-weight: 700; padding-top: 9pt; }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 14pt !important; }
+
+  h2 { font: 600 8pt/1 "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: .12em; margin: 26pt 0 8pt; display: flex; justify-content: space-between; break-after: avoid; page-break-after: avoid; }
+  h2 span:last-child { color: var(--muted); font-weight: 500; letter-spacing: .04em; }
+  .rows { width: 100%; border-collapse: collapse; }
+  .rows td { padding: 5pt 0; vertical-align: top; border-top: .4pt solid var(--line); }
+  .rows tr { break-inside: avoid; page-break-inside: avoid; }
+  .rows td.date { width: 70pt; color: var(--muted); white-space: nowrap; }
+  footer { margin-top: 34pt; text-align: center; font: 7.5pt "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sender">{{sender.name}}</div>
+  <h1>{{title}}</h1>
+  <p>{{#client}}{{client}}, {{/client}}{{period.label}}</p>
+</header>
+
+{{#empty}}<p style="text-align:center;color:#777">Ingen tid är rapporterad för perioden.</p>{{/empty}}
+
+{{^empty}}
+<table class="summary">
+  <thead>
+    <tr><th>Projekt</th><th class="num">Timmar</th>{{#showAmounts}}<th class="num">Timpris</th><th class="num">Belopp</th>{{/showAmounts}}</tr>
+  </thead>
+  <tbody>
+    {{#projects}}
+    <tr><td>{{name}}{{#manyClients}} <span style="color:#777">· {{client}}</span>{{/manyClients}}</td><td class="num">{{hours}}</td>{{#showAmounts}}<td class="num">{{rate}}</td><td class="num">{{amount}}</td>{{/showAmounts}}</tr>
+    {{/projects}}
+  </tbody>
+  <tfoot>
+    <tr><td>Totalt</td><td class="num">{{total.hours}}</td>{{#showAmounts}}<td></td><td class="num">{{total.amount}}</td>{{/showAmounts}}</tr>
+  </tfoot>
+</table>
+
+{{#projects}}
+<h2><span>{{name}}</span><span>{{hours}} h</span></h2>
+<table class="rows">
+  {{#entries}}
+  <tr><td class="date">{{dateLabel}}</td><td>{{comment}}</td><td class="num">{{hours}}</td></tr>
+  {{/entries}}
+</table>
+{{/projects}}
+{{/empty}}
+
+<footer>{{sender.name}}{{#sender.hasDetails}} · {{sender.details}}{{/sender.hasDetails}} · {{generated}}</footer>
+
+</body>
+</html>
