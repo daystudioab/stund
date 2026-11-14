@@ -2,6 +2,7 @@ import SwiftUI
 import StundKit
 
 struct PanelActions {
+    var openTimes: () -> Void
     var openReport: () -> Void
     var openProjects: () -> Void
     var openSettings: () -> Void
@@ -163,7 +164,9 @@ struct PanelView: View {
 
     private var footer: some View {
         HStack {
-            Button("Tidsrapport…", action: actions.openReport)
+            Button("Tider…", action: actions.openTimes)
+                .help("Lägg till, ändra och ta bort tider")
+            Button("Rapport…", action: actions.openReport)
             Button("Projekt…", action: actions.openProjects)
             Spacer()
             Menu {
