@@ -40,8 +40,7 @@
 
   .totals { margin: 18pt 0 0 auto; width: 46%; break-inside: avoid; page-break-inside: avoid; }
   .totals div { display: flex; justify-content: space-between; padding: 4pt 0; font-variant-numeric: tabular-nums; }
-  .totals .sum { border-top: 1.2pt solid var(--ink); margin-top: 4pt; padding-top: 8pt; font-size: 13pt; font-weight: 600; }
-  .totals .muted { color: var(--muted); }
+  .totals .sum { border-top: 1.2pt solid var(--ink); padding-top: 8pt; font-size: 13pt; font-weight: 600; }
 
   .empty { color: var(--muted); padding: 30pt 0; }
   footer { margin-top: 36pt; font-size: 7.5pt; color: var(--muted); }
@@ -78,7 +77,6 @@
       <th>Projekt</th>
       <th>Kommentar</th>
       <th class="num">Timmar</th>
-      {{#showAmounts}}<th class="num">Belopp</th>{{/showAmounts}}
     </tr>
   </thead>
   <tbody>
@@ -88,22 +86,13 @@
       <td class="project">{{project}}{{#manyClients}}<small>{{client}}</small>{{/manyClients}}</td>
       <td class="comment">{{comment}}</td>
       <td class="num">{{hours}}</td>
-      {{#showAmounts}}<td class="num">{{amount}}</td>{{/showAmounts}}
     </tr>
     {{/entries}}
   </tbody>
 </table>
 
 <section class="totals">
-  <div><span>Summa tid</span><span>{{total.hours}} h</span></div>
-  {{#showAmounts}}
-  <div class="sum"><span>Belopp exkl. moms</span><span>{{total.amount}}</span></div>
-  <div class="muted"><span>Moms {{total.vatPercent}} %</span><span>{{total.vat}}</span></div>
-  <div class="muted"><span>Inkl. moms</span><span>{{total.inclVat}}</span></div>
-  {{/showAmounts}}
-  {{^showAmounts}}
-  <div class="sum"><span>Totalt</span><span>{{total.hours}} h</span></div>
-  {{/showAmounts}}
+  <div class="sum"><span>Summa tid</span><span>{{total.hours}} h</span></div>
 </section>
 {{/empty}}
 

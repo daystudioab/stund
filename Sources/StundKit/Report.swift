@@ -6,15 +6,13 @@ public struct ReportRequest: Equatable {
     public var to: String
     public var clientId: String?
     public var projectId: String?
-    public var showAmounts: Bool
     public var title: String
 
-    public init(from: String, to: String, clientId: String? = nil, projectId: String? = nil, showAmounts: Bool = true, title: String = "Tidsrapport") {
+    public init(from: String, to: String, clientId: String? = nil, projectId: String? = nil, title: String = "Tidsrapport") {
         self.from = from
         self.to = to
         self.clientId = clientId
         self.projectId = projectId
-        self.showAmounts = showAmounts
         self.title = title
     }
 }
@@ -37,16 +35,14 @@ public enum ReportRenderer {
         let iso = ISO8601DateFormatter()
         let entries: [[String: Any]] = store.entries(from: request.from, to: request.to, clientId: request.clientId, projectId: request.projectId).map { e in
             let project = store.project(e.projectId)
-            var row: [String: Any] = [
+            let row: [String: Any] = [
                 "date": e.date,
                 "seconds": store.seconds(of: e),
                 "comment": e.comment,
                 "project": project?.name ?? "",
                 "client": store.clientName(forProject: e.projectId),
-                "billable": e.billable,
                 "createdAt": iso.string(from: e.createdAt),
             ]
-            if let rate = e.rate ?? project?.rate { row["rate"] = rate }
             return row
         }
         var payload: [String: Any] = [
@@ -54,7 +50,6 @@ public enum ReportRenderer {
             "from": request.from,
             "to": request.to,
             "generated": store.today,
-            "showAmounts": request.showAmounts,
             "sender": ["name": store.data.settings.senderName, "details": store.data.settings.senderDetails],
             "entries": entries,
         ]

@@ -51,16 +51,16 @@ Värden i mallen:
 | `generated` | 16 november 2026 |
 | `sender.name`, `sender.details`, `sender.lines` | från Inställningar. `sender.lines` är en lista, skriv `{{.}}` för raden |
 | `client`, `project` | kundens namn om rapporten gäller en kund, annars tomt |
-| `showAmounts` | sant om belopp ska visas och det finns något att visa |
 | `total.hours`, `total.time` | 23,50 och 23:30 |
-| `total.amount`, `total.vat`, `total.inclVat`, `total.vatPercent` | 27 612,50 kr … |
 | `total.days`, `total.entries` | antal dagar och poster |
 | `entries` | alla poster i datumordning |
-| `days` | per dag: `label`, `date`, `hours`, `time`, `amount`, `entries` |
-| `projects` | per projekt: `name`, `client`, `rate`, `hours`, `time`, `amount`, `entries` |
+| `days` | per dag: `label`, `date`, `hours`, `time`, `entries` |
+| `projects` | per projekt: `name`, `client`, `hours`, `time`, `entries` |
 | `manyProjects`, `manyClients`, `empty` | sant/falskt |
 
-Varje post (i `entries`) har: `date`, `dateLabel` (mån 9 nov), `dateShort` (9/11), `weekday`, `project`, `client`, `comment`, `hasComment`, `hours` (1,50), `time` (1:30), `rate`, `amount` och `firstOfDay`.
+Varje post (i `entries`) har: `date`, `dateLabel` (mån 9 nov), `dateShort` (9/11), `weekday`, `project`, `client`, `comment`, `hasComment`, `hours` (1,50), `time` (1:30) och `firstOfDay`.
+
+Tidsrapporten visar aldrig belopp. Timpriset på ett projekt används bara av DAY.
 
 ## Koppla till Claude och DAY
 

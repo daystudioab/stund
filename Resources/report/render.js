@@ -44,11 +44,6 @@ function stundNumber(n, decimals) {
   return (neg ? "−" : "") + stundGroupThousands(fixed[0]) + (decimals ? "," + fixed[1] : "");
 }
 
-function stundMoney(n) {
-  var whole = Math.abs(n - Math.round(n)) < 0.005;
-  return stundNumber(n, whole ? 0 : 2) + " kr";
-}
-
 function stundClock(seconds) {
   var mins = Math.round(seconds / 60);
   var h = Math.floor(mins / 60), m = mins % 60;
@@ -61,18 +56,15 @@ function stundRound2(n) {
 
 // Bygger allt mallen kan använda utifrån rådata från appen.
 function stundBuildModel(input) {
-  var showAmounts = input.showAmounts !== false;
-  var vatRate = typeof input.vatRate === "number" ? input.vatRate : 0.25;
   var raw = (input.entries || []).slice().sort(function (a, b) {
     return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || "") < (b.createdAt || "") ? -1 : 1;
   });
 
-  function sums() { return { seconds: 0, hoursNum: 0, amountNum: 0 }; }
-  function add(s, e) { s.seconds += e.seconds; s.hoursNum = stundRound2(s.hoursNum + e.hoursNum); s.amountNum = stundRound2(s.amountNum + e.amountNum); }
+  function sums() { return { seconds: 0, hoursNum: 0 }; }
+  function add(s, e) { s.seconds += e.seconds; s.hoursNum = stundRound2(s.hoursNum + e.hoursNum); }
   function finish(s) {
     s.hours = stundNumber(s.hoursNum, 2);
     s.time = stundClock(s.seconds);
-    s.amount = stundMoney(s.amountNum);
     return s;
   }
 
@@ -80,8 +72,6 @@ function stundBuildModel(input) {
   var entries = raw.map(function (r) {
     var d = stundParseDay(r.date);
     var hoursNum = stundRound2(r.seconds / 3600);
-    var rate = typeof r.rate === "number" ? r.rate : 0;
-    var billable = r.billable !== false;
     var e = {
       date: r.date,
       dateLabel: STUND_WEEKDAYS[d.wd] + " " + d.d + " " + STUND_MONTHS_SHORT[d.m - 1],
@@ -94,13 +84,8 @@ function stundBuildModel(input) {
       seconds: r.seconds,
       hoursNum: hoursNum,
       hours: stundNumber(hoursNum, 2),
-      time: stundClock(r.seconds),
-      billable: billable,
-      rateNum: rate,
-      rate: rate ? stundMoney(rate) : "",
-      amountNum: billable ? stundRound2(hoursNum * rate) : 0
+      time: stundClock(r.seconds)
     };
-    e.amount = e.amountNum ? stundMoney(e.amountNum) : "";
     add(total, e);
 
     if (!dayIndex[e.date]) {
@@ -113,7 +98,7 @@ function stundBuildModel(input) {
     var key = e.client + "\u0000" + e.project;
     if (!projectIndex[key]) {
       projectIndex[key] = sums();
-      projectIndex[key].name = e.project; projectIndex[key].client = e.client; projectIndex[key].rate = e.rate; projectIndex[key].entries = [];
+      projectIndex[key].name = e.project; projectIndex[key].client = e.client; projectIndex[key].entries = [];
       projects.push(projectIndex[key]);
     }
     add(projectIndex[key], e); projectIndex[key].entries.push(e);
@@ -125,10 +110,6 @@ function stundBuildModel(input) {
   // Markera första raden per dag så att mallen kan skriva datumet en gång.
   days.forEach(function (day) { day.entries.forEach(function (e, i) { e.firstOfDay = i === 0; }); day.count = day.entries.length; });
 
-  total.vatNum = stundRound2(total.amountNum * vatRate);
-  total.vat = stundMoney(total.vatNum);
-  total.inclVat = stundMoney(stundRound2(total.amountNum + total.vatNum));
-  total.vatPercent = Math.round(vatRate * 100);
   total.days = days.length;
   total.entries = entries.length;
 
@@ -144,7 +125,6 @@ function stundBuildModel(input) {
     client: input.clientName || (clientNames.length === 1 ? clientNames[0] : ""),
     clients: clientNames,
     project: input.projectName || "",
-    showAmounts: showAmounts && total.amountNum > 0,
     total: total,
     days: days,
     projects: projects,
@@ -229,5 +209,5 @@ var stundRender = function (template, json) {
 };
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { stundRender: stundRender, stundBuildModel: stundBuildModel, stundPeriodLabel: stundPeriodLabel, stundClock: stundClock, stundMoney: stundMoney };
+  module.exports = { stundRender: stundRender, stundBuildModel: stundBuildModel, stundPeriodLabel: stundPeriodLabel, stundClock: stundClock };
 }

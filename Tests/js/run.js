@@ -5,16 +5,16 @@ const R=require(path.join(ROOT,'Resources/report/render.js'));
 assert.equal(R.stundPeriodLabel('2026-11-01','2026-11-15'),'1–15 november 2026');
 assert.equal(R.stundPeriodLabel('2026-11-01','2026-11-30'),'november 2026');
 assert.equal(R.stundPeriodLabel('2026-10-16','2026-11-15'),'16 okt – 15 nov 2026');
-assert.equal(R.stundClock(5400),'1:30'); assert.equal(R.stundMoney(14687.5),'14 687,50 kr'); assert.equal(R.stundMoney(1175),'1 175 kr');
+assert.equal(R.stundClock(5400),'1:30');
 const comments=['Broschyr PDF','Annons Dagens Industri, korrektur','Bildspel till mässan <utkast 2>','Rollup & skyltar','Möte med Lina om höstkampanjen samt genomgång av nya mallar för sociala medier','Retusch produktbilder'];
 const entries=[];
 for(let d=1;d<=15;d++){ if([1,7,8,14,15].includes(d)) continue; const n=(d%3)+1; for(let i=0;i<n;i++) entries.push({date:`2026-11-${String(d).padStart(2,'0')}`,seconds:900*(1+((d*7+i*3)%9)),comment:comments[(d+i)%6],project:i==2?'Webb':'Grafiskt arbete',client:'Videotech',rate:1175,billable:true,createdAt:`2026-11-${d}T0${i}:00:00Z`}); }
-const input={from:'2026-11-01',to:'2026-11-15',generated:'2026-11-16',sender:{name:'DAY Studio AB',details:'Exempelgatan 1, 541 00 Skövde\nOrg.nr 559000-0000'},entries,showAmounts:true};
+const input={from:'2026-11-01',to:'2026-11-15',generated:'2026-11-16',sender:{name:'DAY Studio AB',details:'Exempelgatan 1, 541 00 Skövde\nOrg.nr 559000-0000'},entries};
 const m=R.stundBuildModel(input);
 const sumH=m.entries.reduce((a,e)=>a+e.hoursNum,0); assert.ok(Math.abs(sumH-m.total.hoursNum)<1e-9);
-assert.ok(Math.abs(m.total.amountNum-m.total.hoursNum*1175)<0.01);
+assert.equal(m.total.amount,undefined); assert.equal(m.entries[0].amount,undefined); assert.equal(m.entries[0].rate,undefined);
 assert.equal(m.client,'Videotech'); assert.equal(m.manyProjects,true);
-for(const t of ['Standard','Per projekt']){ const html=R.stundRender(fs.readFileSync(path.join(ROOT,'Resources/Mallar',t+'.html'),'utf8'),JSON.stringify(input)); assert.ok(!html.includes('{{'),t+' has leftovers'); assert.ok(html.includes('&lt;utkast 2&gt;')); }
+for(const t of ['Standard','Per projekt']){ const html=R.stundRender(fs.readFileSync(path.join(ROOT,'Resources/Mallar',t+'.html'),'utf8'),JSON.stringify(input)); assert.ok(!html.includes('{{'),t+' has leftovers'); assert.ok(html.includes('&lt;utkast 2&gt;')); assert.ok(!/\bkr\b|belopp|moms|timpris|1\s?175/i.test(html),t+' visar belopp'); }
 const e=R.stundRender(fs.readFileSync(path.join(ROOT,'Resources/Mallar/Standard.html'),'utf8'),{from:'2026-11-01',to:'2026-11-15',entries:[]}); assert.ok(e.includes('Ingen tid'));
 assert.throws(()=>R.stundRender('{{#a}}x',{from:'2026-01-01',to:'2026-01-01'}),/stängs aldrig/);
 
@@ -38,4 +38,4 @@ const init=B.handle({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVers
 assert.equal(B.handle({jsonrpc:'2.0',method:'notifications/initialized'}),null);
 assert.equal(B.handle({jsonrpc:'2.0',id:2,method:'tools/list'}).result.tools.length,3);
 assert.ok(B.handle({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'nope'}}).error);
-console.log('ok',m.total.hours,m.total.amount,m.entries.length);
+console.log('ok',m.total.hours,m.entries.length);

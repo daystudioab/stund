@@ -19,7 +19,6 @@ struct ReportView: View {
     @State private var projectId = ""
     @State private var template = ""
     @State private var templates: [String] = []
-    @State private var showAmounts = true
     @State private var title = "Tidsrapport"
 
     /// Allt som påverkar rapporten. När något ändras ritas förhandsvisningen om.
@@ -37,7 +36,7 @@ struct ReportView: View {
     private var request: ReportRequest {
         let r = range
         return ReportRequest(from: r.from, to: r.to, clientId: clientId.isEmpty ? nil : clientId, projectId: projectId.isEmpty ? nil : projectId,
-                             showAmounts: showAmounts, title: title.isEmpty ? "Tidsrapport" : title)
+                             title: title.isEmpty ? "Tidsrapport" : title)
     }
 
     private var projectChoices: [Project] {
@@ -60,7 +59,6 @@ struct ReportView: View {
         }
         .frame(minWidth: 900, minHeight: 600)
         .onAppear {
-            showAmounts = store.data.settings.showAmounts
             reloadTemplates()
             refresh()
         }
@@ -102,7 +100,6 @@ struct ReportView: View {
                         ForEach(templates, id: \.self) { Text($0).tag($0) }
                     }
                     TextField("Rubrik", text: $title)
-                    Toggle("Visa belopp", isOn: $showAmounts)
                     HStack {
                         Button("Redigera mallen") { NSWorkspace.shared.open(Paths.templateURL(template)) }
                             .disabled(template.isEmpty)
@@ -132,9 +129,6 @@ struct ReportView: View {
         }
         .onChange(of: template) { name in
             if !name.isEmpty { store.updateSettings { $0.template = name } }
-        }
-        .onChange(of: showAmounts) { value in
-            store.updateSettings { $0.showAmounts = value }
         }
     }
 

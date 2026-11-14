@@ -174,7 +174,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let today = Date()
         let range = ReportPeriod.thisMonth.range(today: today) ?? (from: today, to: today)
-        let request = ReportRequest(from: Day.string(from: range.from), to: Day.string(from: range.to), showAmounts: true)
+        let request = ReportRequest(from: Day.string(from: range.from), to: Day.string(from: range.to))
         let template = Paths.templateNames().first { $0 == store.data.settings.template } ?? Paths.templateNames().first ?? "Standard"
         var started = false
         controller.onLoaded = { [weak controller] in

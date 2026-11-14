@@ -63,13 +63,11 @@ public struct AppSettings: Codable, Hashable {
     public var senderName: String
     public var senderDetails: String
     public var template: String
-    public var showAmounts: Bool
 
-    public init(senderName: String = "", senderDetails: String = "", template: String = "Standard", showAmounts: Bool = true) {
+    public init(senderName: String = "", senderDetails: String = "", template: String = "Standard") {
         self.senderName = senderName
         self.senderDetails = senderDetails
         self.template = template
-        self.showAmounts = showAmounts
     }
 }
 

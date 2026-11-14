@@ -44,15 +44,15 @@
 {{^empty}}
 <table class="summary">
   <thead>
-    <tr><th>Projekt</th><th class="num">Timmar</th>{{#showAmounts}}<th class="num">Timpris</th><th class="num">Belopp</th>{{/showAmounts}}</tr>
+    <tr><th>Projekt</th><th class="num">Timmar</th></tr>
   </thead>
   <tbody>
     {{#projects}}
-    <tr><td>{{name}}{{#manyClients}} <span style="color:#777">· {{client}}</span>{{/manyClients}}</td><td class="num">{{hours}}</td>{{#showAmounts}}<td class="num">{{rate}}</td><td class="num">{{amount}}</td>{{/showAmounts}}</tr>
+    <tr><td>{{name}}{{#manyClients}} <span style="color:#777">· {{client}}</span>{{/manyClients}}</td><td class="num">{{hours}}</td></tr>
     {{/projects}}
   </tbody>
   <tfoot>
-    <tr><td>Totalt</td><td class="num">{{total.hours}}</td>{{#showAmounts}}<td></td><td class="num">{{total.amount}}</td>{{/showAmounts}}</tr>
+    <tr><td>Totalt</td><td class="num">{{total.hours}}</td></tr>
   </tfoot>
 </table>
 
