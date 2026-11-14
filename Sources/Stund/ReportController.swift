@@ -76,7 +76,9 @@ final class ReportController: NSObject, ObservableObject, WKNavigationDelegate {
         info.bottomMargin = margin
         info.leftMargin = margin
         info.rightMargin = margin
-        info.horizontalPagination = .fit
+        // WebKit räknar en CSS-pixel som en punkt vid utskrift. 0,75 gör att 1 pt i mallen blir 1 pt på papperet.
+        info.scalingFactor = 0.75
+        info.horizontalPagination = .automatic
         info.verticalPagination = .automatic
         info.isHorizontallyCentered = false
         info.isVerticallyCentered = false
