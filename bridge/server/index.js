@@ -97,7 +97,7 @@ function handle(msg) {
   const reply = (result) => ({ jsonrpc: "2.0", id, result });
   switch (method) {
     case "initialize":
-      return reply({ protocolVersion: (params && params.protocolVersion) || "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "Stund", version: "1.0.0" } });
+      return reply({ protocolVersion: (params && params.protocolVersion) || "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "Stund", version: "1.0.1" } });
     case "ping": return reply({});
     case "tools/list": return reply({ tools: TOOLS.map(({ run, ...t }) => t) });
     case "tools/call": {
@@ -112,7 +112,9 @@ function handle(msg) {
   }
 }
 
-if (require.main === module) {
+// Claude-appen kan starta filen både direkt och inifrån sin egen Node-miljö, så servern
+// startar alltid. Bara testerna (STUND_TEST) läser in filen utan att lyssna på stdin.
+function serve() {
   let buf = "";
   process.stdin.setEncoding("utf8");
   process.stdin.on("data", (chunk) => {
@@ -128,6 +130,8 @@ if (require.main === module) {
     }
   });
   process.stdin.on("end", () => process.exit(0));
-} else {
-  module.exports = { handle, timeEntries, listProjects, status };
+  process.stdin.resume();
 }
+
+module.exports = { handle, timeEntries, listProjects, status };
+if (!process.env.STUND_TEST) serve();

@@ -26,7 +26,7 @@ fs.writeFileSync(path.join(tmp,'stund.json'),JSON.stringify({version:1,clients:[
  entries:[{id:'e1',projectId:'p1',date:'2026-11-09',seconds:1044,comment:'-Broschyr PDF'},
           {id:'e2',projectId:'p2',date:'2026-11-10',seconds:3600,comment:'Skisser'},
           {id:'e3',projectId:'p1',date:'2026-11-10',seconds:0,comment:'Går nu',runningSince:running}]}));
-process.env.STUND_HOME=tmp;
+process.env.STUND_HOME=tmp; process.env.STUND_TEST='1';
 const B=require(path.join(ROOT,'bridge/server/index.js'));
 const v=B.timeEntries({from:'2026-11-09',to:'2026-11-09',client:'video'});
 assert.deepEqual(v.total,{hours:0.29}); assert.deepEqual(v.byDay,{'2026-11-09':{hours:0.29}}); assert.ok(!/rate|amount|billable/.test(JSON.stringify(v)));

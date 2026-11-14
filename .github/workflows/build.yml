@@ -50,7 +50,7 @@ jobs:
           ls -la shots demo-home demo-home/Mallar
           test -s shots/rapport.pdf
           mdls -name kMDItemNumberOfPages shots/rapport.pdf || true
-          STUND_HOME="$PWD/demo-home" node -e '
+          STUND_TEST=1 STUND_HOME="$PWD/demo-home" node -e '
             const b = require("./bridge/server/index.js");
             const r = b.timeEntries({ from: "2000-01-01" });
             console.log(JSON.stringify({ total: r.total, days: Object.keys(r.byDay).length, status: b.status() }));
